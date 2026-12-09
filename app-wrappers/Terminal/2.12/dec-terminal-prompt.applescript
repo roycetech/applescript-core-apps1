@@ -144,7 +144,7 @@ on decorate(terminalTabInstance)
 			script PromptWaiter
 				if isShellPrompt() then return true
 			end script
-			tell retry to exec on PromptWaiter for 60 by 1
+			tell retry to exec on PromptWaiter for my waitRetryMaxCount by my waitSleepSecond
 		end waitForPrompt
 
 

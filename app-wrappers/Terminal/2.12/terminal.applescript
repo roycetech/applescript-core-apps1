@@ -356,6 +356,8 @@ on new()
 				property promptEndChar : localPromptEndChar -- designed for bash only.
 				property commandRunMax : 100
 				property commandRetrySleepSeconds : 3
+				property waitSleepSecond : 1
+				property waitRetryMaxCount : 30
 				property lastCommand : missing value
 				property maintainName : false
 				property preferredName : ""

@@ -163,6 +163,8 @@ on new(pWindowId)
 		property commandRunMax : 100
 		property commandRetrySleepSeconds : 3
 		property lastCommand : missing value
+		property waitSleepSecond : 1
+		property waitRetryMaxCount : 30
 		property maintainName : false
 		property preferredName : ""
 		property windowId : pWindowId
