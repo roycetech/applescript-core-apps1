@@ -17,6 +17,7 @@
 	@Last Modified: 2026-03-24 17:45:57
 	
 	@Change Logs:
+		Thu, Dec 3, 2026 - #newTab now dismisses the oh-my-zsh update prompt and waits for the shell prompt.
 		Sun, Nov 15, 2026 - Added isClaude()
 		Sat, Oct 10, 2026, at 10:49:59 AM - Added getSelectedTabName()
 *)
@@ -162,9 +163,9 @@ on new(pWindowId)
 		property promptEndChar : localPromptEndChar -- designed for bash only.
 		property commandRunMax : 100
 		property commandRetrySleepSeconds : 3
-		property lastCommand : missing value
 		property waitSleepSecond : 1
 		property waitRetryMaxCount : 30
+		property lastCommand : missing value
 		property maintainName : false
 		property preferredName : ""
 		property windowId : pWindowId
@@ -235,7 +236,12 @@ on new(pWindowId)
 		(*
 			Creates a new tab at the end of the window.
 
+			If the new tab lands on the oh-my-zsh update prompt, it is accepted
+			by sending enter, then waits for the shell prompt before returning.
+
 			Cases:
+				oh-my-zsh update prompt shown on the new tab
+				No update prompt
 		*)
 		(* With test/s *)
 		on newTab(tabName)
@@ -250,8 +256,36 @@ on new(pWindowId)
 			set theNewTab to new(localWindowId)
 			set preferredName of theNewTab to tabName
 			theNewTab's _setTabName(tabName)
+			theNewTab's dismissOhMyZshUpdatePrompt()
 			theNewTab
 		end newTab
+		
+		
+		(*
+			A fresh tab may be sitting at the oh-my-zsh auto-update prompt,
+			"[oh-my-zsh] Would you like to update? [Y/n]", which blocks the shell.
+			Sends enter to accept the default, then waits for the shell prompt.
+			Returns right away once a regular shell prompt shows up instead.
+		*)
+		on dismissOhMyZshUpdatePrompt()
+			set updatePromptText to "Would you like to update?"
+			set startupState to missing value
+			repeat 20 times
+				if getRecentOutput() contains updatePromptText then
+					set startupState to "update"
+					exit repeat
+				end if
+				if isShellPrompt() then
+					set startupState to "shell"
+					exit repeat
+				end if
+				delay 0.5
+			end repeat
+			if startupState is not "update" then return
+			
+			tell application "Terminal" to do script "" in my appWindow
+			waitForPrompt()
+		end dismissOhMyZshUpdatePrompt
 		
 		(*
 		on newTab(tabName)
