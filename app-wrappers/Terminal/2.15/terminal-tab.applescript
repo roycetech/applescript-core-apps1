@@ -14,9 +14,10 @@
 		WARNING: This script requires re-compilation each time there's a change on this file.
 
 	@Created: Sunday, January 28, 2024 at 2:35:54 PM
-	@Last Modified: 2026-03-24 17:45:57
-	
+	@Last Modified: Mon, Dec 14, 2026, at 09:51:40 AM
+
 	@Change Logs:
+		Mon, Dec 14, 2026, at 09:51:40 AM - AI: #setTabTitle waits up to 2s for the Inspector window and returns false instead of erroring when it never appears.
 		Thu, Dec 3, 2026 - #newTab now dismisses the oh-my-zsh update prompt and waits for the shell prompt.
 		Sun, Nov 15, 2026 - Added isClaude()
 		Sat, Oct 10, 2026, at 10:49:59 AM - Added getSelectedTabName()
@@ -534,6 +535,9 @@ on new(pWindowId)
 		end getTabTitle
 		
 		
+		(*
+			@returns false when the Inspector window did not appear.
+		*)
 		(* With test/s *)
 		on setTabTitle(newTabTitle)
 			tell application "System Events" to tell process "Terminal"
@@ -543,11 +547,25 @@ on new(pWindowId)
 						click menu item "Edit Title" of menu 1 of menu bar item "Shell" of menu bar 1
 					end try
 				end if
+			end tell
+
+			script InspectorWaiter
+				tell application "System Events" to tell process "Terminal"
+					if exists window "Inspector" then return true
+				end tell
+			end script
+			if (exec of retry on InspectorWaiter for 10 by 0.2) is missing value then
+				logger's warn("Terminal Inspector window did not appear; tab title was not set.")
+				return false
+			end if
+
+			tell application "System Events" to tell process "Terminal"
 				set targetTextField to text field 2 of tab group 1 of window "Inspector"
 				set the value of attribute "AXFocused" of targetTextField to true
 				set the value of targetTextField to newTabTitle
 				click (first button of window "Inspector" whose description is "close button")
 			end tell
+			true
 		end setTabTitle
 		
 		(*
