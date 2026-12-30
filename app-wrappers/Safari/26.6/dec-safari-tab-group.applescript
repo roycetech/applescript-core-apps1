@@ -13,6 +13,7 @@
 	@Last Modified: Wed, Dec 30, 2026 at 11:15:00 AM
 
 	@Change Logs:
+		Wed, Dec 30, 2026, at 11:19:20 AM - AI: moveCurrentTabToGroup reopens the tab URL in the destination group window (Safari 26.6 has no Move to Tab Group menu).
 		Wed, Dec 30, 2026, at 11:15:00 AM - AI: Migrated to 26.6 so moveCurrentTabToGroup is installed for Safari 26.6.
 		Thu, Jul 16, 2026, at 12:34:09 PM - Updated implementation for getGroupName and switchGroup
 		Fri, Jul 10, 2026, at 10:13:33 PM - Duplicated from 26.4
@@ -112,20 +113,33 @@ on decorate(safariInstance)
 		property parent : safariInstance
 		
 		on moveCurrentTabToGroup(destinationGroupName)
-			set mainWindow to getFirstZoomableWindow()
-			if mainWindow is missing value then return
+			set sourceTab to getFrontTab()
+			if sourceTab is missing value then return
+			set theUrl to sourceTab's getURL()
+			if theUrl is missing value then return
+
+			tell application "Safari"
+				set sourceWinName to name of front window
+			end tell
+			if sourceWinName starts with destinationGroupName then return
+
+			if findWindowByTabGroupName(destinationGroupName) is missing value then
+				logger's warnf("No Safari window found for tab group {}", destinationGroupName)
+				return
+			end if
+
+			tell application "Safari"
+				set destWin to first window whose name starts with destinationGroupName
+				tell destWin to set current tab to (make new tab with properties {URL:theUrl})
+				set miniaturized of destWin to false
+			end tell
+			sourceTab's closeTab()
 			tell application "System Events" to tell process "Safari"
 				set frontmost to true
 				try
-					set tabGroupUI to first UI element of front window whose role description is "tab group"
-					set currentTab to first radio button of tabGroupUI whose value is true
-					perform action "AXShowMenu" of currentTab
-					-- delay 0.5
-					delay 1
-					click menu item destinationGroupName of menu 1 of menu item "Move to Tab Group" of menu 1 of currentTab
+					perform action "AXRaise" of (first window whose title starts with destinationGroupName)
 				end try
 			end tell
-			
 		end moveCurrentTabToGroup
 		
 		
