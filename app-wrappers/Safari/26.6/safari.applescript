@@ -31,12 +31,13 @@
 		end tell
 
 	@Change Logs:
+		Mon, Dec 21, 2026, at 09:30:00 AM - AI: Create a window when Safari is running or launched with none visible.
 		Fri, Sep 18, 2026, at 02:44:00 PM - isResponsiveDesignModeActive uses Open with Simulator menu button.
 		Fri, Sep 18, 2026, at 02:42:00 PM - isResponsiveDesignModeActive opens Develop menu for fresh state.
 		Fri, Sep 18, 2026, at 02:27:00 PM - Added isResponsiveDesignModeActive handler.
 
 	@Created: Mon, Feb 10, 2025 at 7:30:44 AM
-	@Last Modified: 2026-09-18 14:44:00
+	@Last Modified: Mon, Dec 21, 2026 at 09:30:00 AM
 *)
 use scripting additions
 
@@ -109,6 +110,7 @@ on spotCheck()
 	
 	set sut to new()
 	logger's infof("Is compact: {}", sut's isCompact())
+	logger's infof("Has visible window: {}", sut's hasVisibleWindow())
 	logger's infof("Profiles active: {}", sut's isProfilesActive())
 	logger's infof("Responsive Design mode active: {}", sut's isResponsiveDesignModeActive())
 	logger's infof("Standard window present: {}", sut's getFirstZoomableWindow() is not missing value)
@@ -328,6 +330,17 @@ on new()
 			result is equal to "true"
 		end isProfilesActive
 		
+		on hasVisibleWindow()
+			if running of application "Safari" is false then return false
+			
+			tell application "Safari"
+				try
+					return (count of (windows whose visible is true)) is greater than 0
+				end try
+			end tell
+			false
+		end hasVisibleWindow
+		
 		on isResponsiveDesignModeActive()
 			if running of application "Safari" is false then return false
 			
@@ -509,6 +522,13 @@ on new()
 			if running of application "Safari" is false then
 				activate application "Safari"
 				delay 1
+				if hasVisibleWindow() is false then
+					if isProfilesActive() then
+						dock's triggerAppMenu("Safari", {"New Window", "New " & normalizedProfileName & " Window"})
+					else
+						tell application "Safari" to make new document
+					end if
+				end if
 				
 			else if isProfilesActive() then
 				dock's triggerAppMenu("Safari", {"New Window", "New " & normalizedProfileName & " Window"})
