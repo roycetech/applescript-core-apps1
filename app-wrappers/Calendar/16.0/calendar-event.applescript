@@ -17,6 +17,7 @@ use framework "EventKit"
 use scripting additions
 
 use listUtil : script "core/list"
+use decoratorLib : script "core/decorator"
 
 use loggerFactory : script "core/logger-factory"
 
@@ -131,7 +132,7 @@ on newFromCalendarRecord(eventRecord, calendarName)
 		set its calendarName to calendarName
 	end tell
 	
-	CalendarEventInstance
+	my _applyDecorators(CalendarEventInstance)
 end newFromCalendarRecord
 
 
@@ -260,8 +261,14 @@ on newFromEkEvent(ekEvent)
 		set its calendarName to eventCalendarName
 	end tell
 	
-	CalendarEventInstance
+	my _applyDecorators(CalendarEventInstance)
 end newFromEkEvent
+
+
+on _applyDecorators(eventInstance)
+	set decorator to decoratorLib's new(eventInstance)
+	decorator's decorateByName("CalendarEventInstance")
+end _applyDecorators
 
 
 on _usHolidays()
