@@ -191,7 +191,7 @@ on new()
 	loggerFactory's inject(me)
 	set calendarLib to me
 	
-	script CalendarInstance
+	script calendarInstance
 		property IS_TEST : false
 		property TEST_DATETIME : missing value
 		
@@ -397,5 +397,5 @@ on new()
 		end isTodayHoliday
 	end script
 	
-	decoratorCalendarWindow's decorate(CalendarInstance)
+	decoratorCalendarWindow's decorate(calendarInstance)
 end new

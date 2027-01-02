@@ -225,7 +225,7 @@ on new()
 	set calendarEvent to calendarEventLib's new()
 	set baseApp to script "core/base-app"
 
-	script CalendarInstance
+	script calendarInstance
 		property parent : baseApp's new("Calendar")
 		property IS_TEST : false
 		property TEST_DATETIME : missing value
