@@ -19,7 +19,7 @@
 		applescript-core-apps1
 
 	@Build:
-		./scripts/build-lib.sh 'app-wrappers/Calendar/15.0/calendar'
+		./scripts/build-lib.sh app-wrappers/Calendar/15.0/calendar
 *)
 use scripting additions
 
