@@ -16,22 +16,13 @@ use framework "Foundation"
 use framework "EventKit"
 use scripting additions
 
+use listUtil : script "core/list"
+
 use loggerFactory : script "core/logger-factory"
 
 property logger : missing value
 
-property US_HOLIDAYS : {Â
-	"New Year's Day", Â
-	"Birthday of Martin Luther King, Jr.", Â
-	"Washington's Birthday", Â
-	"Memorial Day", Â
-	"Juneteenth National Independence Day", Â
-	"Independence Day", Â
-	"Labor Day", Â
-	"Columbus Day", Â
-	"Veterans Day", Â
-	"Thanksgiving Day", Â
-	"Christmas Day"}
+property US_HOLIDAYS : missing value
 
 if {"Script Editor", "Script Debugger", "osascript"} contains the name of current application then spotCheck()
 
@@ -75,7 +66,7 @@ end spotCheck
 on newFromCalendarRecord(eventRecord, calendarName)
 	loggerFactory's inject(me)
 	set libRef to me
-	set holidayNames to US_HOLIDAYS
+	set holidayNames to my _usHolidays()
 	
 	script CalendarEventInstance
 		property eventName : missing value
@@ -151,7 +142,7 @@ end newFromCalendarRecord
 on newFromEkEvent(ekEvent)
 	loggerFactory's inject(me)
 	set libRef to me
-	set holidayNames to US_HOLIDAYS
+	set holidayNames to my _usHolidays()
 	
 	script CalendarEventInstance
 		property eventName : missing value
@@ -271,6 +262,26 @@ on newFromEkEvent(ekEvent)
 	
 	CalendarEventInstance
 end newFromEkEvent
+
+
+on _usHolidays()
+	if US_HOLIDAYS is missing value then
+		set US_HOLIDAYS to listUtil's splitAndTrimParagraphs("
+			New Year's Day
+			Birthday of Martin Luther King, Jr.
+			Washington's Birthday
+			Memorial Day
+			Juneteenth National Independence Day
+			Independence Day
+			Labor Day
+			Columbus Day
+			Veterans Day
+			Thanksgiving Day
+			Christmas Day
+		")
+	end if
+	US_HOLIDAYS
+end _usHolidays
 
 
 (*
