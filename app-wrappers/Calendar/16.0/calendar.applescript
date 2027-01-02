@@ -13,7 +13,7 @@
 	@Build:
 		./scripts/build-lib.sh app-wrappers/Calendar/16.0/calendar
 
-	@Created: Mon, Sep 07, 2026 at 09:59:19 AM
+	@Created: Mon, Sep 07, 2026 at 09:59:19 AM  
 	@Last Modified: July 24, 2023 10:56 AM
 *)
 
@@ -48,7 +48,7 @@ on spotCheck()
 	set spotScript to script "core/spot-test"
 	set spotClass to spotScript's new()
 	set spot to spotClass's new(me, cases)
-	set {caseIndex, caseDesc} to spot's start() 
+	set {caseIndex, caseDesc} to spot's start()
 	if caseIndex is 0 then
 		logger's finish()
 		return
